@@ -1,220 +1,203 @@
-# From form to meaning: shared knowledge for people and AI
+# Knowledge3D explainer
 
-**For researchers, implementers and curious readers:** this explains the problem, a proposed first deliverable, and what still needs to be demonstrated.
+**Status:** the code is paused, and it does not yet implement the specifications as designed.
 
-**Status:** Knowledge3D project draft, 29 October 2026, offered for discussion in the [Procedural Memory Knowledge Representation (PM-KR) Community Group](https://www.w3.org/community/pm-kr/).
-It is not an adopted group report or a W3C standard.
-The code is paused while work focuses on specifications and the group's deliverables, as Daniel stated [on 28 October](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html).
+This is a Knowledge3D project draft for discussion in the [PM-KR Community Group](https://www.w3.org/community/pm-kr/), not a group report or a W3C standard.
 
-## Authors
+**Author:** Daniel Campos Ramos.
 
-Daniel Campos Ramos, Knowledge3D, EchoSystems AI Studios.
-AI partners assisted with drafting and review; project contributions are credited in [Attributions](../../ATTRIBUTIONS.md).
-
-## Participate
-
-Read the [public discussion](https://lists.w3.org/Archives/Public/public-pm-kr/) and bring a concrete use case or objection to the [PM-KR issue tracker](https://github.com/w3c-cg/pm-kr/issues).
-Use [Knowledge3D issues](https://github.com/danielcamposramos/Knowledge3D/issues) for corrections to these project documents.
-Anyone with a W3C account can [join the group](https://www.w3.org/community/pm-kr/), subject to the [participation terms](https://www.w3.org/community/about/faq/#how-do-i-join-a-group).
-W3C membership is not required.
-
-## Contents
-
-- [Introduction](#introduction)
-- [User needs and use cases](#user-needs-and-use-cases)
-- [Goals](#goals) and [non-goals](#non-goals)
-- [Proposed approach](#proposed-approach) and [alternatives considered](#alternatives-considered)
-- [Considerations](#accessibility-internationalization-privacy-and-security), [stakeholder feedback](#stakeholder-feedback) and [references](#references-and-acknowledgements)
+AI partners were leveraged in the production of this work.
 
 ## Introduction
 
-A teacher may maintain a diagram, its explanation and the information an AI assistant reads as separate records.
-When a fact changes, those records can disagree.
-Knowledge3D explores storing knowledge once as reusable procedures, with explicit links to meaning and origin, so people and AI can work with the same records in a shared place.
-A procedure is a set of instructions for producing a form or carrying out an operation.
-This is the question developed in the [problem statement](PM_KR_PROBLEM_STATEMENT.md).
+From the abstract of the [PM-KR specification](../vocabulary/PROCEDURAL_MEMORY_KR_STANDARD_SPECIFICATION.md):
 
-The first proposed step is a small “font file” repository for knowledge.
-Each entry would connect a procedure for form, a SKOS concept for meaning, and PROV information for origin and time.
-SKOS is a vocabulary for concepts and their relationships; PROV describes how information was produced.
-This would complement RDF, OWL and JSON-LD, which already describe and exchange linked knowledge.
-The immediate task is to define and test those connections, as proposed in [Daniel's public reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html).
+This specification defines **Procedural Memory KR (PM-KR)** for Knowledge3D: a procedural-first, compression-aware knowledge representation model where knowledge is stored as executable programs plus symlinked references from **form to meaning**.
 
-## User needs and use cases
+PM-KR defines:
 
-These are proposed evaluation scenarios, not reported deployments or user-study results.
+- Canonical procedural storage (RPN/PTX-aligned) as source of truth.
+- Layered composition (Form -> Meaning -> Rules -> Meta-Rules).
+- Symlink-style references to avoid duplication (Save Information Principle).
+- Dual-client consistency (human and synthetic users consume the same node truth).
+- Sovereign boundary rules (PTX-only hot path; ingestion/migration outside hot path).
 
-| Person and task | Need | What an evaluation should check |
-| --- | --- | --- |
-| A teacher and learners reviewing a diagram | Keep the drawing, explanation and AI reference tied to the same version | Change a fact and check that each view identifies the same revised record, including a nonvisual view |
-| A developer composing small software modules | State what each module accepts and produces, and why modules can be joined | Exchange a small composition between two tools and detect incompatible boundaries |
-| A researcher reviewing an explanation | Inspect the source, time and transformations behind a claim | Follow references back to a versioned source and distinguish an assertion from supporting evidence |
-| A person and an AI inspecting an object in a spatial scene | Connect the visible object to what it means and where that knowledge came from | Resolve the same object identifier in both clients and report missing or conflicting metadata |
+## The User-Facing Problem
 
-The module scenario comes from [Christoph's public account of his own work](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0015.html); it is an invitation to investigate common requirements, not a claim that he uses Knowledge3D.
-The spatial scenario connects to [point 8 of Daniel's TPAC spatial-browser input](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-28-tpac-spatial-browser/README.md#8-the-knowledge-layer-twins-robots-and-provenance): a scene graph describes placement, while a knowledge layer would describe identity, behavior and origin.
-His [Web of Worlds input](https://github.com/w3c-cg/pm-kr/blob/main/talks/2026-10-30-tpac-web-of-worlds/README.md) explores related node and shared-client questions.
-Those pages are individual contributions; the latter is prepared for 30 October, not evidence of a completed session or agreement.
+A lesson, character or scientific concept may be represented by geometry, text, semantics, accessible descriptions and AI-facing data. These representations serve different purposes, but overlapping facts can drift when maintained independently. K3D explores a common procedural source and explicit references so clients can share identity and provenance while retaining the presentation each user needs.
 
-### User research and open questions
+A concrete goal is a spatial lesson that a sighted student, a screen-reader user and an AI partner can inspect consistently. That requires both a knowledge model and tested presentation/accessibility paths; a 3D scene alone does not supply either semantic equivalence or accessibility.
 
-The public discussion supplies objections and candidate use cases; it does not establish that this approach improves a user's work.
-Evaluation still needs participants, representative tasks and comparison with existing tools.
-How small can the first useful vocabulary be?
-Who decides that two entries mean the same thing?
-At what point does decomposing an entry into smaller procedures stop helping?
-What information survives exchange, and what must be reported as lost?
+## Proposed Approach
 
-## Goals
+Knowledge3D develops executable Reverse Polish Notation (RPN) programs with symlink-style composition as a way to reuse knowledge. The design links semantic identity, visual programs and language-specific forms. Speech, Braille and other accessible presentations need modality-specific rules and validation; sharing an entry is the architectural aim, not proof that all outputs are implemented.
 
-- Give people and AI stable references to the same versioned knowledge, while allowing different presentations.
-- Reuse procedures and concepts through explicit references, with origin and time available for inspection.
-- Define a small vocabulary and exchange example that can be tested independently of the full spatial environment.
-- Document translation losses and compare the proposed benefit with existing linked-data and module systems.
+**The architecture in one sentence:** A 3D spatial reality (the House) where knowledge lives as permanent objects, processed by an AI brain (the Galaxy) that loads concepts on demand and reasons over them on GPU via sovereign PTX kernels — with zero external dependencies in the hot path.
 
-## Non-goals
+PM-KR uses four compositional layers:
 
-- Replacing RDF, OWL, JSON-LD, font formats or existing knowledge graphs.
-- Encoding all knowledge or physical reality before a useful first example exists.
-- Requiring a 3D interface, a headset or Knowledge3D's GPU runtime for the first vocabulary report.
-- Claiming general intelligence, automatic accessibility, compression gains or independent interoperability from this draft.
+1. **Form Layer**: canonical procedural primitives (glyphs, shapes, base symbols).
+2. **Meaning Layer**: semantic composition over form references.
+3. **Rules Layer**: executable transformation programs referencing lower layers.
+4. **Meta-Rules Layer**: strategy/control over rule selection and consolidation.
 
-## Proposed approach
+Higher layers MUST reference lower canonical layers rather than duplicate them.
 
-### The font precedent
+### The font file precedent
 
-A font combines reusable glyph descriptions with rules for selecting and positioning glyphs.
-[OpenType](https://learn.microsoft.com/en-us/typography/opentype/spec/overview) separates character mapping, outlines and layout tables; GSUB substitutes glyphs and GPOS positions them.
-[Unicode](https://www.unicode.org/standard/principles.html) identifies characters, which can have different rendered shapes.
-The example demonstrates reusable units and context-dependent composition.
-Character identity does not supply the meaning of every word, and font engineering does not prove the proposed knowledge system will scale.
+On the stepping stones, from my two replies to Christoph on the PM-KR list, 28 October 2026 ([first](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html), [second](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0018.html)):
 
-Daniel's [clarification](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0018.html) treats fonts as a precedent for the format, not as a new procedural-font product.
-A domain would choose useful primitives and compose them with a graph and rules.
-The stopping point depends on the domain and remains a design question to test.
+The first one already exists, and it scales to every device: the font file.
+Writing began as drawings; the letter A started as an ox's head, and over centuries the drawing settled into a sign with a meaning.
+A font carries exactly that, from form to meaning: each glyph is a small procedure, outlines and even hinting programs, that every device renders at its own size, and Unicode maps it to its meaning.
+People see the shape, machines read the code point, and both use the same file, which answers your first point: one source, a different view for each reader.
 
-### One entry, explicit references
+I don't propose procedural fonts as the deliverable; the font file is the precedent for the format: a file every device loads, carrying small procedures for form, each mapped to a meaning.
+And it already holds your two paradigms in one standard.
+The glyphs are the hard substrate, procedures for shapes; the OpenType layout tables, GSUB and GPOS, are the soft one, rules that compose glyphs by context for a purpose: Arabic letters join by their neighbours, Indic scripts form conjuncts, ligatures replace pairs, and a shaping engine such as HarfBuzz runs that composition on every device.
+Units plus rules that compose them, in your words processing units plus form, already work together at planetary scale.
 
-The [normative-model draft](PM_KR_NORMATIVE_MODEL.md) proposes records with identifiers, a layer, procedures where applicable, references, and metadata.
-Its layers distinguish form, meaning, rules and rules for choosing rules.
-Its canonicality requirement is scoped to a versioned namespace, which avoids assuming one universal interpretation of a concept.
-The [interoperability guide](PM_KR_INTEROPERABILITY_GUIDE.md) explores mappings to existing linked-data formats and the information those mappings can lose.
+On the endless decomposition: fonts stop at the glyph, not at strokes or ink.
+Each domain picks the level where a primitive is useful and stops there; physics has not gone further than quarks so far, and chemistry works perfectly well without going there.
+So yes, you come back to a semantic model and a knowledge graph for the form, and that is where PM-KR sits: procedures for the units, the graph and its rules for the composition, next to RDF and OWL.
 
-The following is an illustrative JSON-LD sketch of a square diagram's record.
-It shows the intended connections, not an agreed vocabulary, executable procedure, or conformance fixture.
-The `ex:` terms and addresses are examples; the SKOS and PROV terms come from their published vocabularies.
+### The place: House, Galaxy and Cranium
 
-```json
-{
-  "@context": {
-    "ex": "https://example.org/knowledge/",
-    "skos": "http://www.w3.org/2004/02/skos/core#",
-    "prov": "http://www.w3.org/ns/prov#",
-    "xsd": "http://www.w3.org/2001/XMLSchema#"
-  },
-  "@id": "ex:square-diagram-v1",
-  "@type": "prov:Entity",
-  "ex:form": { "@id": "ex:draw-square-v1" },
-  "ex:meaning": {
-    "@id": "ex:square",
-    "@type": "skos:Concept",
-    "skos:prefLabel": { "@value": "square", "@language": "en" }
-  },
-  "prov:wasDerivedFrom": { "@id": "ex:geometry-lesson-v1" },
-  "prov:generatedAtTime": {
-    "@value": "2026-10-28T12:00:00Z",
-    "@type": "xsd:dateTime"
-  }
-}
+The **Three-Brain System** is K3D's hierarchical memory architecture that mirrors biological memory systems and computer memory hierarchies. It separates cognitive functions into three distinct but interconnected components: **Cranium** (reasoning + learning), **Galaxy** (active memory), and **House** (persistent memory).
+
+**The House** is a literal 3D virtual world — software as a space. A Library has bookshelves with books. A Garden has knowledge trees whose branches carry domain details. A Workshop has tools the AI uses. The avatar LIVES here.
+
+**The Galaxy** is the AI's working memory — loaded from the House on demand. During reasoning, concepts organize via **"semantic gravity cohered by meaning"** (Christoph Dorn): a ternary force where meaning replaces mass. After reasoning, stars return to their House positions unchanged.
+
+### Why Build the House as Literal 3D Space?
+The IT industry borrowed spatial metaphors (windows, desktop, doors, folders, addresses) and kept them flat. K3D reverses this: spatial metaphors become actual 3D objects. A "door" is a real door you walk through. A "window" is a real window you look out of. This isn't metaphor — it's software as a space.
+
+### Conceptual data example
+
+This illustrates the proposed relationship between fields; it is not a complete executable example or an accessibility test.
+
+A character like "A" is stored once as a procedural star:
+
+```python
+from knowledge3d.knowledgeverse.meaning_star import MeaningCentricStar
+
+# One star = one concept = all languages, all modalities
+star = MeaningCentricStar(
+    meaning_rpn="CONCEPT LETTER LATIN UPPERCASE PUSH",  # The meaning (executable)
+    meaning_class="concept",
+    domain="character",
+    surface_forms={
+        "en": SurfaceForm(word_ref="letter_A", char_refs=["char_u0041"]),
+        "pt": SurfaceForm(word_ref="letra_A", char_refs=["char_u0041"]),
+        "ja": SurfaceForm(word_ref="エー", char_refs=["char_u30A8", "char_u30FC"]),
+    },
+    visual_rpn="SET_COLOR 0 0 0 1 STROKE_WIDTH 0.05 MOVE -0.3 -0.5 LINE 0.0 0.5 LINE 0.3 -0.5 STROKE",
+    confidence=1,   # Ternary: +1 confirmed, 0 uncertain, -1 contradicted
+    polarity=1,
+)
+
+# Intended clients share the entry; each presentation path needs its own implementation.
 ```
 
-A person could inspect the drawing and its source while an AI follows the same record's meaning reference.
-This example does not define how to execute `draw-square-v1`, establish that the source is correct, or express every property of a mathematical square.
-Those are separate requirements for a usable fixture.
-The proposed test would check identity and version across clients, reference resolution, and declared losses after export and import.
+The visual_rpn draws the glyph. The meaning_rpn carries the semantic identity. The surface_forms link to language-specific words without duplicating them. **One source, every client.**
 
-### Human-readable and machine-readable forms
+### An entry in exchange form
 
-The [MR/HR draft](PM_KR_MR_HR_PARADIGM.md) explores a documented human-readable source and a generated machine-readable form, tied to the same version.
-Behavioral equivalence needs a test; smaller source text does not by itself establish lower runtime memory use.
-The broader [dual-client contract](../vocabulary/DUAL_CLIENT_CONTRACT_SPECIFICATION.md) asks human and AI clients to consume the same underlying records.
-That is a proposed contract, not evidence that their experiences or interpretations are equivalent.
+From sections 14.2 and 14.5 of the [Formal Ontology specification](../vocabulary/FORMAL_ONTOLOGY_SPECIFICATION.md):
 
-### Stepping stones and evidence
+Every K3D star can be serialized as RDF triples:
 
-A candidate sequence, assembled here from the public discussion and existing drafts, is:
+```turtle
+@prefix k3d: <https://knowledge3d.org/ontology/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-1. Choose a narrow use case and write a vocabulary report defining its entries, references, origin and time.
-2. Publish a small fixture, including an invalid reference and a version change, with expected results.
-3. Have independent tools exchange it, checking shared identity and documenting lost information.
-4. Measure whether that helps the chosen task before extending the vocabulary or standardizing an execution format.
+k3d:concept_cat a k3d:Concept ;
+    k3d:starId "a7f3b2c1d4e5..."^^xsd:hexBinary ;
+    k3d:meaningProgram "4.0 STORE_mass_kg 4 STORE_leg_count..."^^k3d:RPNProgram ;
+    k3d:isA k3d:concept_mammal ;
+    k3d:ternaryState "+1"^^xsd:integer ;
+    k3d:domain "Library/Biology/Mammalia" ;
+    k3d:surfaceForm [ k3d:language "en" ; k3d:wordRef k3d:word_cat ] ;
+    k3d:surfaceForm [ k3d:language "pt" ; k3d:wordRef k3d:word_gato ] ;
+    k3d:visualProgram "MOVE 0 0 LINE 10 5..."^^k3d:RPNProgram ;
+    k3d:housePosition "12.5 8.3 -2.1"^^k3d:Vec3 .
+```
 
-This sequence is proposed for review, not an adopted group schedule.
-The [conformance profiles](PM_KR_CONFORMANCE_PROFILES.md) distinguish a core model, a runtime profile and an audit profile.
-Their requirement words belong to a project draft; they do not certify an implementation.
-The [evidence matrix](PM_KR_EVIDENCE_VALIDATION_MATRIX.md) explains what artifacts a public implementation claim needs.
+K3D star metadata maps to Dublin Core and PROV-O for provenance:
 
-### Dependencies and unresolved choices
+| K3D Field | Dublin Core | PROV-O |
+|-----------|------------|--------|
+| `provenance` | dc:source | prov:wasDerivedFrom |
+| `timestamp` | dc:date | prov:generatedAtTime |
+| `version` | dc:hasVersion | prov:wasRevisionOf |
+| `domain` | dc:subject | — |
+| `confidence` | — | prov:qualifiedGeneration (with k3d:ternaryState) |
 
-The first vocabulary discussion can use existing web standards.
-The mapping between SKOS concepts, procedures and versioned records still needs agreement, as do procedure languages, execution boundaries, namespace ownership and equivalence rules.
-Knowledge3D's broader GPU and spatial designs are separate implementation choices.
-No new browser API is proposed here.
-The [early X3D inputs](README.md#early-x3d-inputs) record an earlier route and do not establish an accepted X3D extension.
+<a id="user-needs-and-use-cases"></a>
 
-## Alternatives considered
+## Use Cases
 
-| Alternative | What it offers | Tradeoff and current position |
-| --- | --- | --- |
-| RDF, OWL and JSON-LD with existing application code | Established identifiers, relationships, constraints and data exchange | This is the baseline to compare; the proposal must show why a shared procedure contract adds value |
-| Content-addressed storage with links | Reuse of identical content and versioned references | Useful as infrastructure; byte identity alone does not determine conceptual equivalence |
-| A knowledge graph connecting ordinary software modules | Explicit interfaces and composition without making every unit procedural | Directly relevant to Christoph's use case; remains an option for the first experiment |
-| A complete spatial environment first | Lets people inspect objects and relationships in a shared scene | Adds presentation and runtime work before the vocabulary can be evaluated; the small repository is the proposed starting point |
-| Separate records for each client | Lets each tool optimize its own representation | Requires explicit synchronization when overlapping facts change; may still be appropriate where meanings differ |
+These are target scenarios for development and evaluation, not end-to-end test results.
 
-These are design comparisons, not benchmark findings.
-The proposal does not rule out a mixed system or assume the procedural approach wins every task.
+### 1. Inclusive Education
+A physics teacher says "demonstrate a pulley system." The classroom AI builds a working 3D pulley — visible on screen, navigable by screen reader, explorable by touch. The blind student and sighted student share the **same** spatial lesson, not parallel approximations.
 
-## Accessibility, internationalization, privacy and security
+### 2. Explainable AI
+When K3D's AI reasons about "Is water an element?", you can watch the reasoning path: the avatar walks to the Library, opens the Chemistry book, navigates from "water" to "compound" to "hydrogen + oxygen." Every step is spatial, inspectable, auditable — not hidden in matrix multiplications.
 
-A common identifier does not supply a screen-reader description, tactile presentation or usable keyboard navigation.
-Those need their own designs and tests with users, including ways to inspect knowledge without a spatial view.
-Language-tagged labels need review for ambiguity and culturally different concepts; translation need not imply identical meaning.
+### 3. Knowledge Deduplication
+A university's knowledge base stores "photosynthesis" once — as a procedural star with RPN programs for the biochemical process, visual diagrams, audio explanations, and multi-language surface forms. Every course, every modality, every AI assistant references the same canonical entry. Zero duplication.
 
-Origin and time records can reveal personal information, so an implementation needs controls for access, retention and disclosure.
-Provenance identifies a recorded source; it does not prove that the source is true or trustworthy.
-Downloaded procedures require an explicit execution policy, resource bounds and handling of untrusted references.
-Signatures and repeatable outputs cannot substitute for that review.
-These questions are also raised by the [normative model](PM_KR_NORMATIVE_MODEL.md#9-security-and-privacy) and [accessibility design](../vocabulary/UNIVERSAL_ACCESSIBILITY_SPECIFICATION.md).
+### 4. Multi-Modal Accessibility
+The same procedural font program that renders "A" on screen also drives a Braille cell, generates an audio description ("uppercase Latin letter A"), and provides the AI with semantic identity — with a shared semantic reference. A glyph program alone does not encode every accessible representation; end-to-end size and usability must be measured.
 
-## Stakeholder feedback
+Christoph describes another use case, composing software from modules, in his [first](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0015.html) and [second](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0017.html) messages.
 
-**Christoph, 28 October:** his [first message](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0015.html) asks for incremental value, a clearer shared goal and evidence that procedural primitives can scale.
-He points out that people and AI need different summaries, that knowledge models need a time dimension to represent learning and change, and that a general model of physical reality is too large a starting point.
-In his [follow-up](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0017.html), he asks why a font example helps module composition, where decomposition should stop, and how processing units differ from the context and purpose that organize them.
-These are substantive objections to the proposed route, not an endorsement.
+## Non-Goals
 
-**Daniel's answers:** the [first reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html) proposes the small repository, with SKOS and PROV, alongside existing semantic-web standards.
-It states that the code is paused and invites Christoph to contribute his use case.
-The [second reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0018.html) explains that OpenType combines units with composition rules and that each domain must choose a useful primitive boundary.
-These replies clarify the intended starting point; they do not establish scalability or resolve the request for measured benefits.
+- **Replacing LLMs** — K3D is not a chatbot or language model. It's a knowledge system that AI agents (including LLMs) can inhabit and use.
+- **Cloud dependency** — K3D runs on consumer GPUs (RTX 3060 12GB). No cloud required for core reasoning.
+- **Replacing RDF/OWL** — K3D explores a procedural layer alongside declarative semantics. Proposed mappings require explicit equivalence and round-trip tests.
+- **Game engine** — K3D uses game industry technology (3D rendering, spatial indexing, LOD) but is a knowledge system, not an entertainment platform.
 
-This explainer cites no organizational endorsement, adoption count or independent conformance result.
-Further feedback should be recorded with the speaker's actual position and a public link.
+## Alternatives Considered
 
-## References and acknowledgements
+RDF/OWL, LLM embeddings, game engines and framework-based AI are each answered in [Alternatives Considered](../overview/architecture.md#alternatives-considered).
 
-The [document index](README.md) covers the project drafts used here, including the strategic-steering input and superseded papers.
-Thanks to Christoph for the public questions summarized above.
-Earlier contributors and technical influences remain credited in [Attributions](../../ATTRIBUTIONS.md).
+## The dual client
 
-- [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/), a serialization for linked data.
-- [OpenType overview](https://learn.microsoft.com/en-us/typography/opentype/spec/overview), glyph outlines, character mapping and layout.
-- [OWL 2 overview](https://www.w3.org/TR/owl2-overview/), the web ontology language.
-- [PROV-O](https://www.w3.org/TR/prov-o/), provenance entities, activities and relationships.
-- [RDF 1.1 concepts](https://www.w3.org/TR/rdf11-concepts/), graph-based data and identifiers.
-- [SKOS reference](https://www.w3.org/TR/skos-reference/), concepts, labels and relationships.
-- [TAG explainer template](https://github.com/w3ctag/explainer-explainer/blob/main/template.md), the shape followed by this document.
-- [Unicode principles](https://www.unicode.org/standard/principles.html), characters and their representation.
+From section 5.4 of the PM-KR specification; the whole contract is the [Dual-Client Contract specification](../vocabulary/DUAL_CLIENT_CONTRACT_SPECIFICATION.md):
 
-**Licence:** CC BY 4.0, consistent with the project specification drafts.
+Human and synthetic users MUST observe/consume the same underlying node truth, differing only in representation modality.
+
+The Dual-Client Contract is the design goal that clients share underlying identity and meaning. Visual, speech, Braille, haptic and non-spatial interaction paths need separate implementation, assistive-technology tests and review with users. A shared source does not by itself establish accessible equivalence.
+
+## The stepping stone
+
+From my [first reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html):
+
+PM-KR's stepping stone is the same idea for knowledge: a "font file" repository for meaning, where each entry is a procedure for its form, a term for its meaning in SKOS, and where it came from and when in PROV, which is your point on time.
+It starts small and testable, like a font, next to RDF, OWL and JSON-LD rather than instead of them, and it grows the way Unicode grew, one script at a time.
+
+The next step for this group is deliverables, starting with that vocabulary report.
+
+## Stakeholder Feedback
+
+The list of people and their feedback is in [Stakeholder Feedback](../overview/talks-and-feedback.md#stakeholder-feedback).
+
+The October 2026 discussion with Christoph: his [first message](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0015.html), my [reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html), his [second message](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0017.html), my [reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0018.html).
+
+## Participate
+
+- **W3C Community Group**: https://www.w3.org/community/pm-kr/
+- **Standards repo**: https://github.com/w3c-cg/pm-kr
+- **Issue tracker**: [GitHub Issues](https://github.com/danielcamposramos/Knowledge3D/issues)
+- **Research spaces**: [PM-KR NotebookLM](https://notebooklm.google.com/notebook/98ffd298-1314-477f-b1e1-8d29da4f3848) | [K3D Theory](https://notebooklm.google.com/notebook/1bd10bda-8900-4c41-931e-c9ec67ac865f)
+
+## References
+
+- [Accessibility, internationalization, privacy and security considerations](../overview/considerations.md)
+- [W3C document index](README.md)
+- [Attributions](../../ATTRIBUTIONS.md)
+
+**License**: CC-BY-4.0 (Documentation), Apache 2.0 (Implementation)  
