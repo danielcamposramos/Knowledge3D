@@ -30,7 +30,7 @@ A concrete goal is a spatial lesson that a sighted student, a screen-reader user
 
 ## Proposed Approach
 
-Knowledge3D develops executable Reverse Polish Notation (RPN) programs with symlink-style composition as a way to reuse knowledge. The design links semantic identity, visual programs and language-specific forms. Speech, Braille and other accessible presentations need modality-specific rules and validation; sharing an entry is the architectural aim, not proof that all outputs are implemented.
+Knowledge3D stores knowledge once as executable procedures with symlink-style composition, as a way to reuse knowledge. The design links semantic identity, visual programs and language-specific forms. Speech, Braille and other accessible presentations need modality-specific rules and validation; sharing an entry is the architectural aim, not proof that all outputs are implemented.
 
 **The architecture in one sentence:** A 3D spatial reality (the House) where knowledge lives as permanent objects, processed by an AI brain (the Galaxy) that loads concepts on demand and reasons over them on GPU via sovereign PTX kernels — with zero external dependencies in the hot path.
 
@@ -156,8 +156,8 @@ Christoph describes another use case, composing software from modules, in his [f
 ## Non-Goals
 
 - **Replacing LLMs** — K3D is not a chatbot or language model. It's a knowledge system that AI agents (including LLMs) can inhabit and use.
-- **Cloud dependency** — K3D runs on consumer GPUs (RTX 3060 12GB). No cloud required for core reasoning.
-- **Replacing RDF/OWL** — K3D explores a procedural layer alongside declarative semantics. Proposed mappings require explicit equivalence and round-trip tests.
+- **Cloud dependency** — K3D will run on consumer GPUs (RTX 3060 12GB); experiments have already run on that card. No cloud required for core reasoning.
+- **Replacing RDF/OWL** — K3D sits next to RDF, OWL and JSON-LD rather than instead of them: procedures for the units, the graph and its rules for the composition. Proposed mappings require explicit equivalence and round-trip tests.
 - **Game engine** — K3D uses game industry technology (3D rendering, spatial indexing, LOD) but is a knowledge system, not an entertainment platform.
 
 ## Alternatives Considered
@@ -183,7 +183,19 @@ The next step for this group is deliverables, starting with that vocabulary repo
 
 ## Stakeholder Feedback
 
-The list of people and their feedback is in [Stakeholder Feedback](../overview/talks-and-feedback.md#stakeholder-feedback).
+These are attributed interactions and historical participation notes, not institutional endorsements or independent validation of the complete system.
+
+- **Manu Sporny** (JSON-LD co-creator, RDF Canonicalization editor): Cryptographic C14N guidance
+- **Milton Ponson** (PM-KR Co-Chair, Mathematician): Official supporter, Gödelian KR foundations
+- **Jonathan DeRouchie** (Persistent memory AI): Security boundaries + Developer UX
+- **Christoph Dorn** (K3D main contributor, PM-KR group member): Coined "semantic gravity cohered by meaning"; TerraVision spatial heritage
+- **ixo.world** (Shaun Conway, W3C DIDs): Blockchain-backed provenance use cases
+- **Nitin Pasumarthy** (LinkedIn, KDD Best Paper): Production KG optimization
+- **24+ early ingressors** as of March 2026
+
+**AI-generated discussion material (Claude.ai), not independent peer review:**
+- [K3D's architectural novelty](https://claude.ai/public/artifacts/e79b9a70-7907-4a63-9052-d94c386f83f9) — why the raw PTX + spatial KR stack is essentially unique
+- [Fulfilling the Giant Global Graph](https://claude.ai/public/artifacts/0f8e078a-dd13-473d-b419-03f56e4d224b) — alignment with Berners-Lee's GGG/Semantic Web vision
 
 The October 2026 discussion with Christoph: his [first message](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0015.html), my [reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0016.html), his [second message](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0017.html), my [reply](https://lists.w3.org/Archives/Public/public-pm-kr/2026Oct/0018.html).
 
