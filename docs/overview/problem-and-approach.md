@@ -10,7 +10,7 @@ A concrete goal is a spatial lesson that a sighted student, a screen-reader user
 
 ## Proposed Approach
 
-Knowledge3D develops executable Reverse Polish Notation (RPN) programs with symlink-style composition as a way to reuse knowledge. The design links semantic identity, visual programs and language-specific forms. Speech, Braille and other accessible presentations need modality-specific rules and validation; sharing an entry is the architectural aim, not proof that all outputs are implemented.
+Knowledge3D stores knowledge once as executable procedures with symlink-style composition, as a way to reuse knowledge. The design links semantic identity, visual programs and language-specific forms. Speech, Braille and other accessible presentations need modality-specific rules and validation; sharing an entry is the architectural aim, not proof that all outputs are implemented.
 
 **The architecture in one sentence:** A 3D spatial reality (the House) where knowledge lives as permanent objects, processed by an AI brain (the Galaxy) that loads concepts on demand and reasons over them on GPU via sovereign PTX kernels — with zero external dependencies in the hot path.
 
